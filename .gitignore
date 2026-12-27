@@ -1,0 +1,16 @@
+# Temporales de Python y sistema
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+
+# Materiales locales que no necesitan publicarse en el repo publico de GitHub Pages
+regalo_fisico/
+tools/
+*.bat
+README_DEPLOY.md
+assets/fotos/LEEME_FOTOS.txt
+assets/musica/LEEME_MUSICA.txt

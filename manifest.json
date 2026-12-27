@@ -1,0 +1,33 @@
+{
+  "name": "LUTFIA · Santuario Fractal",
+  "short_name": "Luz de Lupy",
+  "description": "Santuario interactivo de geometría sagrada, fractales vivos, música armónica, Palabra de Dios y chispas emprendedoras dedicado a Lutfia (Tía Lupy).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es",
+  "background_color": "#070B18",
+  "theme_color": "#070B18",
+  "categories": ["lifestyle", "books", "music"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

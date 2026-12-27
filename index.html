@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LUTFIA · Santuario Fractal — Para mi Tía Lupy</title>
+  <meta name="description" content="Un santuario vivo de geometría sagrada, fractales interactivos, música armónica, Palabra de Dios y chispas emprendedoras creado con cariño para Lutfia (Tía Lupy).">
+  <meta name="theme-color" content="#070B18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Luz de Lupy">
+
+  <!-- Open Graph para vista previa hermosa en WhatsApp (URLs HTTPS absolutas) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gabriel-hazim.github.io/santuario-lupy/">
+  <meta property="og:title" content="LUTFIA · Santuario Fractal">
+  <meta property="og:description" content="Geometría sagrada viva, música armónica, Palabra de Dios y chispas emprendedoras. Regalo especial para Tía Lupy.">
+  <meta property="og:image" content="https://gabriel-hazim.github.io/santuario-lupy/assets/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://gabriel-hazim.github.io/santuario-lupy/assets/og-preview.png">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-512.png">
+
+  <!-- Fallback tipografico del sistema instantaneo; Google Fonts se inyecta tras carga inicial en app.js -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Capas Fullscreen de Fractales WebGL GPU + Geometría Sagrada Canvas2D -->
+  <canvas id="glCanvas" class="bg-canvas bg-gl" aria-hidden="true"></canvas>
+  <canvas id="geoCanvas" class="bg-canvas bg-geo" aria-label="Lienzo fractal interactivo: toca para despertar luz y música"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <!-- Apertura Cinematográfica -->
+  <section id="openingOverlay" class="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="openingTitle">
+    <div class="opening-card">
+      <div class="opening-crest" aria-hidden="true">
+        <svg viewBox="0 0 180 180" class="sacred-svg">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="90" cy="90" r="84" stroke-opacity="0.35" />
+            <circle cx="90" cy="90" r="68" stroke-opacity="0.22" />
+            <circle cx="90" cy="90" r="26" />
+            <circle cx="90" cy="64" r="26" />
+            <circle cx="90" cy="116" r="26" />
+            <circle cx="112.5" cy="77" r="26" />
+            <circle cx="112.5" cy="103" r="26" />
+            <circle cx="67.5" cy="77" r="26" />
+            <circle cx="67.5" cy="103" r="26" />
+          </g>
+          <polygon points="90,74 94,86 106,90 94,94 90,106 86,94 74,90 86,86" fill="#F8E8B8" />
+        </svg>
+      </div>
+      <p class="eyebrow">Intercambio de Amigo Secreto · 2026</p>
+      <h1 id="openingTitle" class="opening-title">LUTFIA</h1>
+      <p class="opening-subtitle">Tía Lupy · <em>Gracia, Bondad y Luz</em></p>
+      <p class="opening-desc">
+        Un santuario vivo de geometría sagrada, fractales en movimiento, música armónica y Palabra de Dios, programado especialmente para ti.
+      </p>
+      <div class="opening-actions">
+        <button id="btnOpenGift" class="btn-gold btn-xl" type="button">
+          <span aria-hidden="true">◆</span> Abrir mi regalo <span aria-hidden="true">◆</span>
+        </button>
+        <button id="btnEnterSilent" class="btn-ghost" type="button">Entrar en silencio</button>
+      </div>
+      <p class="opening-sig">Hecho con todo mi cariño · Tu sobrino Gabriel</p>
+    </div>
+  </section>
+
+  <!-- Modal de Carta Principal de Bienvenida -->
+  <div id="welcomeLetterModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeLetterTitle">
+    <div class="modal-panel letter-modal">
+      <button id="btnCloseWelcomeLetter" class="modal-close" type="button" aria-label="Cerrar carta">✕</button>
+      <p class="eyebrow">Mensaje principal de Gabriel</p>
+      <h2 id="welcomeLetterTitle" class="display-heading">Para mi Tía Lupy</h2>
+      <div id="welcomeLetterBody" class="letter-body"></div>
+      <div class="modal-actions">
+        <button id="btnEnterSanctuary" class="btn-gold" type="button">Entrar a mi Santuario</button>
+        <button id="btnReadWelcomeLetter" class="btn-soft" type="button">Escuchar en voz alta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles flotantes del Modo Cuadro Vivo (Zen) -->
+  <div id="zenOverlay" class="zen-overlay hidden" aria-live="polite">
+    <button id="btnExitZen" class="zen-exit-btn" type="button">Salir de Cuadro Vivo</button>
+    <div class="zen-quote-pill">
+      <p id="zenQuoteText" class="zen-quote"></p>
+      <span id="zenQuoteRef" class="zen-ref"></span>
+    </div>
+  </div>
+
+  <!-- Barra Superior -->
+  <header class="top-bar" id="topBar">
+    <div class="brand-cluster">
+      <button id="btnBrandHome" class="brand-btn" type="button" aria-label="Ir al Santuario">
+        <span class="brand-mark" aria-hidden="true">◇</span>
+        <span class="brand-text">
+          <strong>LUTFIA</strong>
+          <small id="greetingText">Buenos días, Tía Lupy</small>
+        </span>
+      </button>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Secciones principales">
+      <button class="nav-tab active" data-view="santuario" type="button">Santuario</button>
+      <button class="nav-tab" data-view="ruta" type="button">En Ruta</button>
+      <button class="nav-tab" data-view="palabra" type="button">Palabra</button>
+      <button class="nav-tab" data-view="emprende" type="button">Emprende</button>
+      <button class="nav-tab" data-view="regalo" type="button">Regalo</button>
+    </nav>
+
+    <div class="top-actions">
+      <button id="btnQuickAudio" class="icon-pill" type="button" aria-label="Activar o pausar música" title="Música">
+        <span id="quickAudioIcon" aria-hidden="true">♪</span>
+        <span class="pill-label" id="quickAudioLabel">Música</span>
+      </button>
+      <button id="btnZenMode" class="icon-pill" type="button" aria-label="Activar Modo Cuadro Vivo" title="Cuadro Vivo">
+        <span aria-hidden="true">◈</span>
+        <span class="pill-label">Cuadro</span>
+      </button>
+      <button id="btnContrast" class="icon-pill" type="button" aria-label="Alternar Modo Sol Alto Contraste" title="Modo Sol">
+        <span aria-hidden="true">☀</span>
+        <span class="pill-label">Sol</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenido Principal (5 Vistas) -->
+  <main id="appMain" class="app-main">
+    <!-- VISTA 1: SANTUARIO -->
+    <section id="view-santuario" class="view active" aria-label="Santuario Fractal">
+      <div class="santuario-hero">
+        <div id="heroPhotoMedallion" class="photo-medallion hidden" aria-label="Medallón de recuerdo">
+          <div class="medallion-ring">
+            <img id="heroPhotoImg" alt="Recuerdo especial de Tía Lupy">
+          </div>
+          <span id="heroPhotoTitle" class="medallion-caption"></span>
+        </div>
+        <p class="touch-hint">Toca o desliza sobre el fractal para despertar luz y música</p>
+        <div class="active-fractal-meta">
+          <span id="activeFractalName" class="fractal-badge">Infinito GPU</span>
+          <span id="activeFractalMath" class="fractal-math">z → z² + c · Simetría 8-fold</span>
+        </div>
+      </div>
+
+      <!-- Selector horizontal de 6 Fractales Vivos -->
+      <div class="glass-card compact-card">
+        <div class="card-head-row">
+          <h2 class="section-label">Geometrías y Fractales Vivos</h2>
+          <span id="rendererBadge" class="tiny-badge">GPU WebGL</span>
+        </div>
+        <div id="fractalSelector" class="chip-scroller" role="group" aria-label="Elegir fractal"></div>
+      </div>
+
+      <!-- Versículo del Día -->
+      <article class="glass-card verse-hero-card">
+        <div class="card-head-row">
+          <span class="section-label">Versículo de Hoy</span>
+          <span id="dailyMoodBadge" class="mood-pill">En Ruta</span>
+        </div>
+        <blockquote id="dailyVerseText" class="verse-text"></blockquote>
+        <p id="dailyVerseRef" class="verse-ref"></p>
+        <p id="dailyVerseApp" class="verse-app"></p>
+        <div class="btn-row">
+          <button id="btnSpeakDaily" class="btn-soft" type="button">Escuchar en voz alta</button>
+          <button id="btnCardDaily" class="btn-gold" type="button">Tarjeta WhatsApp</button>
+          <button id="btnShuffleDaily" class="btn-ghost-sm" type="button">Otro versículo</button>
+        </div>
+      </article>
+
+      <!-- Estudio Sonoro Dual + FFT -->
+      <section class="glass-card studio-card" aria-label="Estudio sonoro">
+        <div class="card-head-row">
+          <h2 class="section-label">Estudio Sonoro & FFT Vivo</h2>
+          <div class="segmented" role="tablist" aria-label="Fuente de audio">
+            <button id="tabAudioSynth" class="seg-btn active" type="button" role="tab" aria-selected="true">Celestial</button>
+            <button id="tabAudioExtra" class="seg-btn" type="button" role="tab" aria-selected="false">Mis Canciones</button>
+          </div>
+        </div>
+
+        <!-- Panel Sintetizador Generativo -->
+        <div id="panelAudioSynth" class="audio-subpanel">
+          <div id="soundscapeGrid" class="soundscape-grid"></div>
+          <div class="studio-controls-row">
+            <div class="tuning-group" role="group" aria-label="Afinación">
+              <button class="tune-btn active" data-hz="432" type="button">432 Hz</button>
+              <button class="tune-btn" data-hz="528" type="button">528 Hz</button>
+              <button class="tune-btn" data-hz="440" type="button">440 Hz</button>
+            </div>
+            <div class="toggle-group">
+              <button id="btnToggleRain" class="mini-toggle" type="button" aria-pressed="false">Lluvia</button>
+              <button id="btnToggleChimes" class="mini-toggle active" type="button" aria-pressed="true">Campanas</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Reproductor de Música Extra -->
+        <div id="panelAudioExtra" class="audio-subpanel hidden">
+          <div class="track-now-playing">
+            <div>
+              <strong id="trackTitleDisplay">Sin canciones cargadas aún</strong>
+              <small id="trackMetaDisplay">Añade tus MP3, M4A o WAV y los fractales bailarán con ellos.</small>
+            </div>
+            <label class="btn-soft btn-file-label">
+              + Añadir canción
+              <input id="inputAddTrackQuick" type="file" accept="audio/*" class="sr-only">
+            </label>
+          </div>
+          <div class="track-progress-wrap">
+            <span id="trackTimeCur" class="time-code">0:00</span>
+            <input id="trackSeek" type="range" min="0" max="1000" value="0" aria-label="Posición de la canción">
+            <span id="trackTimeDur" class="time-code">0:00</span>
+          </div>
+          <div class="track-transport">
+            <button id="btnTrackPrev" class="btn-ghost-sm" type="button" aria-label="Canción anterior">⏮</button>
+            <button id="btnTrackPlay" class="btn-gold" type="button">▶ Reproducir</button>
+            <button id="btnTrackNext" class="btn-ghost-sm" type="button" aria-label="Siguiente canción">⏭</button>
+          </div>
+          <p id="trackErrorNote" class="inline-note hidden"></p>
+        </div>
+
+        <div class="volume-row">
+          <button id="btnMainAudioToggle" class="btn-gold btn-sm-wide" type="button">▶ Encender música</button>
+          <label class="vol-label" for="volumeSlider">Volumen</label>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.72" aria-label="Volumen general">
+        </div>
+      </section>
+    </section>
+
+    <!-- VISTA 2: EN RUTA (MODO AMAZON MANOS LIBRES) -->
+    <section id="view-ruta" class="view hidden" aria-label="Modo En Ruta Amazon">
+      <div class="glass-card hero-route-card">
+        <p class="eyebrow">Modo En Ruta · Alto Contraste & Manos Libres</p>
+        <h2 class="display-heading">Acompañamiento para tu jornada</h2>
+        <p class="lead-copy">Escucha un devocional breve con oración de protección y tu chispa emprendedora del día mientras la música baja suavemente.</p>
+        <div class="btn-row">
+          <button id="btnPlayRouteDevotional" class="btn-gold btn-xl" type="button">Escuchar Devocional de Ruta</button>
+          <button id="btnStopSpeech" class="btn-soft hidden" type="button">Detener voz</button>
+        </div>
+        <p id="speechStatus" class="inline-note"></p>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Pausa Respiratoria Fractal 4-4-6 -->
+        <section class="glass-card breath-card">
+          <div class="card-head-row">
+            <h3 class="card-title">Pausa Respiratoria 4-4-6</h3>
+            <div class="segmented" role="group" aria-label="Duración">
+              <button class="seg-btn active" data-breath-sec="60" type="button">1 min</button>
+              <button class="seg-btn" data-breath-sec="180" type="button">3 min</button>
+            </div>
+          </div>
+          <div class="breath-ring-box">
+            <svg viewBox="0 0 160 160" class="breath-svg" aria-hidden="true">
+              <circle cx="80" cy="80" r="68" class="breath-track" />
+              <circle cx="80" cy="80" r="68" class="breath-progress" id="breathProgressCircle" />
+            </svg>
+            <div class="breath-center">
+              <strong id="breathPhaseLabel">Lista</strong>
+              <span id="breathCountdown">60 s</span>
+            </div>
+          </div>
+          <p class="muted-small">El fractal se expande y contrae contigo con campanillas suaves. Solo en parada segura.</p>
+          <button id="btnToggleBreath" class="btn-gold btn-full" type="button">Iniciar pausa de paz</button>
+        </section>
+
+        <!-- Contador de Entregas con Propósito -->
+        <section class="glass-card counter-card">
+          <div class="card-head-row">
+            <h3 class="card-title">Entregas con Propósito</h3>
+            <button id="btnResetDeliveries" class="link-btn" type="button">Reiniciar hoy</button>
+          </div>
+          <div class="counter-big">
+            <strong id="deliveryCount">0</strong>
+            <span id="deliveryGoalLabel">de 120 entregas</span>
+          </div>
+          <div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0" id="deliveryProgressBar">
+            <div class="progress-bar-fill" id="deliveryProgressFill"></div>
+          </div>
+          <p id="deliveryMilestoneMsg" class="milestone-msg">¡Cada parada es una victoria más, Tía Lupy!</p>
+          <div class="counter-btn-grid">
+            <button id="btnDelivMinus" class="btn-soft btn-xl" type="button">-1</button>
+            <button id="btnDelivPlus1" class="btn-gold btn-xl" type="button">+1</button>
+            <button id="btnDelivPlus5" class="btn-soft btn-xl" type="button">+5</button>
+          </div>
+          <label class="goal-edit-row" for="deliveryGoalInput">
+            <span>Meta de hoy:</span>
+            <input id="deliveryGoalInput" type="number" min="1" max="500" value="120" inputmode="numeric">
+          </label>
+        </section>
+      </div>
+    </section>
+
+    <!-- VISTA 3: BRÚJULA BÍBLICA -->
+    <section id="view-palabra" class="view hidden" aria-label="Brújula Bíblica">
+      <div class="glass-card">
+        <div class="card-head-row">
+          <div>
+            <p class="eyebrow">Brújula Bíblica · 60 Versículos (RVR1960)</p>
+            <h2 class="display-heading">¿Cómo llega tu corazón hoy?</h2>
+          </div>
+          <button id="btnToggleFavFilter" class="btn-ghost-sm" type="button" aria-pressed="false">Mis Favoritos (<span id="favCountBadge">0</span>)</button>
+        </div>
+        <div id="moodGrid" class="mood-grid" role="group" aria-label="Estados de ánimo"></div>
+        <p id="moodTagline" class="mood-tagline"></p>
+      </div>
+
+      <article class="glass-card verse-reader-card">
+        <div class="card-head-row">
+          <span id="readerMoodLabel" class="mood-pill">En Ruta</span>
+          <span id="readerIndexLabel" class="tiny-badge">1 / 10</span>
+        </div>
+        <blockquote id="readerVerseText" class="verse-text verse-xl"></blockquote>
+        <p id="readerVerseRef" class="verse-ref"></p>
+
+        <div class="reflection-box">
+          <div>
+            <h4>Aplicación para hoy</h4>
+            <p id="readerVerseApp"></p>
+          </div>
+          <div>
+            <h4>Oración breve</h4>
+            <p id="readerVersePrayer" class="italic-copy"></p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnVersePrev" class="btn-ghost-sm" type="button">← Anterior</button>
+          <button id="btnVerseRandom" class="btn-ghost-sm" type="button">Sorpréndeme</button>
+          <button id="btnVerseNext" class="btn-ghost-sm" type="button">Siguiente →</button>
+        </div>
+
+        <div class="btn-row btn-row-wrap">
+          <button id="btnVerseFav" class="btn-soft" type="button">☆ Guardar favorito</button>
+          <button id="btnVerseSpeak" class="btn-soft" type="button">Escuchar</button>
+          <button id="btnVerseCard" class="btn-gold" type="button">Crear tarjeta PNG</button>
+          <button id="btnCopyAiPrompt" class="btn-ghost-sm" type="button">Copiar pregunta IA</button>
+          <a id="btnAskAI" class="btn-ghost-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Abrir Gemini ↗</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- VISTA 4: EMPRENDE + IA -->
+    <section id="view-emprende" class="view hidden" aria-label="Chispas Emprendedoras e Inteligencia Artificial">
+      <div class="two-col-grid">
+        <!-- 30 Chispas Emprendedoras -->
+        <section class="glass-card">
+          <div class="card-head-row">
+            <span class="section-label">Chispa Emprendedora + IA</span>
+            <span id="sparkIndexLabel" class="tiny-badge">1 / 30</span>
+          </div>
+          <span id="sparkTag" class="mood-pill">IA + Creatividad</span>
+          <h2 id="sparkTitle" class="card-title spark-title"></h2>
+          <p id="sparkTip" class="lead-copy"></p>
+          <div class="btn-row">
+            <button id="btnSparkPrev" class="btn-ghost-sm" type="button">← Anterior</button>
+            <button id="btnSparkNext" class="btn-ghost-sm" type="button">Siguiente →</button>
+            <button id="btnSaveSpark" class="btn-soft" type="button">Guardar en libreta</button>
+          </div>
+        </section>
+
+        <!-- Oráculo Geométrico 12×12×12 -->
+        <section class="glass-card oracle-card">
+          <div class="card-head-row">
+            <span class="section-label">Oráculo Geométrico de Ideas</span>
+            <span class="tiny-badge">1,728 combos</span>
+          </div>
+          <div class="oracle-axes">
+            <div class="oracle-slot">
+              <small>Talento</small>
+              <strong id="oracleTalent"></strong>
+            </div>
+            <div class="oracle-slot">
+              <small>Público</small>
+              <strong id="oracleAudience"></strong>
+            </div>
+            <div class="oracle-slot">
+              <small>Palanca IA</small>
+              <strong id="oracleLever"></strong>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btnSpinOracle" class="btn-gold" type="button">Girar Oráculo</button>
+            <button id="btnSaveOracle" class="btn-soft" type="button">Guardar esta idea</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Libreta Privada de Ideas, Gratitud y Oraciones -->
+      <section class="glass-card notes-card">
+        <div class="card-head-row">
+          <div>
+            <h3 class="card-title">Libreta Privada de Ideas y Gratitud</h3>
+            <p class="muted-small">Todo se guarda únicamente en este dispositivo.</p>
+          </div>
+          <input id="notesSearch" type="search" class="search-input" placeholder="Buscar en mis notas..." aria-label="Buscar notas">
+        </div>
+        <form id="noteForm" class="note-form" autocomplete="off">
+          <div class="note-form-top">
+            <select id="noteCategory" aria-label="Categoría">
+              <option value="Idea">Idea</option>
+              <option value="Gratitud">Gratitud</option>
+              <option value="Oración">Oración</option>
+            </select>
+            <button id="btnDictateNote" class="btn-soft" type="button">Dictar por voz</button>
+          </div>
+          <textarea id="noteInput" rows="3" maxlength="800" placeholder="Escribe una idea de negocio, algo por lo que agradeces hoy o una petición de oración..."></textarea>
+          <div class="note-form-bottom">
+            <span id="noteStatus" class="inline-note"></span>
+            <button class="btn-gold" type="submit">Guardar nota</button>
+          </div>
+        </form>
+        <div id="notesList" class="notes-list" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <!-- VISTA 5: REGALO (CARTA, FOTOS, MÚSICA EXTRA E INSTALAR) -->
+    <section id="view-regalo" class="view hidden" aria-label="Carta de Gabriel, Galería, Música Extra e Instalación">
+      <!-- Carta Principal -->
+      <article class="glass-card letter-card">
+        <p class="eyebrow">Escrito especialmente para ti</p>
+        <h2 class="display-heading">Carta de Gabriel</h2>
+        <div id="fullLetterBody" class="letter-body"></div>
+        <div class="btn-row">
+          <button id="btnSpeakFullLetter" class="btn-soft" type="button">Escuchar carta</button>
+          <button id="btnReplayOpening" class="btn-ghost-sm" type="button">Repetir apertura mágica</button>
+        </div>
+      </article>
+
+      <!-- Cápsula "Cuando necesites un abrazo" -->
+      <section class="glass-card">
+        <div class="card-head-row">
+          <h3 class="card-title">Cuando necesites un abrazo de tu sobrino</h3>
+          <button id="btnNextHug" class="btn-gold" type="button">Abrir otro abrazo</button>
+        </div>
+        <div class="hug-box">
+          <h4 id="hugTitle"></h4>
+          <p id="hugMessage"></p>
+        </div>
+      </section>
+
+      <div class="two-col-grid">
+        <!-- Galería Sagrada de Fotos (Dual: assets/fotos + celular IndexedDB) -->
+        <section class="glass-card">
+          <div class="card-head-row">
+            <div>
+              <h3 class="card-title">Galería Sagrada de Fotos</h3>
+              <p class="muted-small">Opcional y privada. Puedes usar cualquier foto en el Santuario y en tus tarjetas WhatsApp.</p>
+            </div>
+            <label class="btn-gold btn-file-label">
+              + Añadir foto
+              <input id="inputAddPhoto" type="file" accept="image/*" class="sr-only">
+            </label>
+          </div>
+          <div class="frame-style-row" role="group" aria-label="Marco geométrico">
+            <span class="muted-small">Marco:</span>
+            <button class="tune-btn active" data-frame="gold" type="button">Áureo</button>
+            <button class="tune-btn" data-frame="lotus" type="button">Flor</button>
+            <button class="tune-btn" data-frame="star" type="button">Estrella</button>
+          </div>
+          <div id="photoGalleryGrid" class="media-grid"></div>
+        </section>
+
+        <!-- Gestor de Música Extra (Dual: assets/musica + celular IndexedDB) -->
+        <section class="glass-card">
+          <div class="card-head-row">
+            <div>
+              <h3 class="card-title">Mis Canciones Extra</h3>
+              <p class="muted-small">Sube MP3, M4A o WAV (tus canciones de IA o alabanzas). Los fractales bailan con ellas.</p>
+            </div>
+            <label class="btn-gold btn-file-label">
+              + Añadir audio
+              <input id="inputAddTrack" type="file" accept="audio/*" class="sr-only">
+            </label>
+          </div>
+          <div id="trackGalleryList" class="track-list"></div>
+        </section>
+      </div>
+
+      <!-- Instalar como App -->
+      <section class="glass-card install-card">
+        <div class="card-head-row">
+          <div>
+            <h3 class="card-title">Lleva tu Santuario en tu celular</h3>
+            <p class="muted-small">Funciona incluso sin internet en medio de una ruta de entregas.</p>
+          </div>
+          <button id="btnInstallPwa" class="btn-gold hidden" type="button">Instalar App</button>
+        </div>
+        <div class="install-steps">
+          <div>
+            <strong>En Android (Chrome):</strong>
+            <p>Toca el menú ⋮ arriba a la derecha y elige <em>"Instalar aplicación"</em> o <em>"Añadir a pantalla de inicio"</em>.</p>
+          </div>
+          <div>
+            <strong>En iPhone (Safari):</strong>
+            <p>Toca el botón <em>Compartir</em> abajo al centro y elige <em>"Añadir a pantalla de inicio"</em>.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Navegación Inferior Móvil -->
+  <nav class="bottom-nav" aria-label="Navegación móvil">
+    <button class="bnav-btn active" data-view="santuario" type="button">
+      <span aria-hidden="true">◈</span><small>Santuario</small>
+    </button>
+    <button class="bnav-btn" data-view="ruta" type="button">
+      <span aria-hidden="true">🚐</span><small>En Ruta</small>
+    </button>
+    <button class="bnav-btn" data-view="palabra" type="button">
+      <span aria-hidden="true">✦</span><small>Palabra</small>
+    </button>
+    <button class="bnav-btn" data-view="emprende" type="button">
+      <span aria-hidden="true">✨</span><small>Emprende</small>
+    </button>
+    <button class="bnav-btn" data-view="regalo" type="button">
+      <span aria-hidden="true">♡</span><small>Regalo</small>
+    </button>
+  </nav>
+
+  <!-- Modal Exportador de Tarjetas WhatsApp PNG -->
+  <div id="cardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="modal-panel card-modal-panel">
+      <button id="btnCloseCardModal" class="modal-close" type="button" aria-label="Cerrar exportador">✕</button>
+      <p class="eyebrow">Estudio de Tarjetas WhatsApp</p>
+      <h2 id="cardModalTitle" class="card-title">Tu Tarjeta Fractal HD</h2>
+      <div class="card-modal-controls">
+        <div class="segmented" role="group" aria-label="Formato">
+          <button class="seg-btn active" data-card-fmt="9:16" type="button">Historia 9:16</button>
+          <button class="seg-btn" data-card-fmt="1:1" type="button">Cuadrada 1:1</button>
+        </div>
+        <label class="checkbox-pill">
+          <input id="chkCardIncludePhoto" type="checkbox">
+          <span>Incluir mi foto</span>
+        </label>
+      </div>
+      <div class="card-preview-wrap">
+        <img id="cardPreviewImg" alt="Vista previa de tarjeta fractal para WhatsApp">
+      </div>
+      <div class="modal-actions">
+        <button id="btnDownloadCard" class="btn-soft" type="button">Descargar PNG</button>
+        <button id="btnShareCard" class="btn-gold" type="button">Compartir</button>
+      </div>
+      <p id="cardModalNote" class="inline-note"></p>
+    </div>
+  </div>
+
+  <!-- Toast de confirmaciones (con accion opcional Deshacer / Actualizar) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastAction" class="toast-action hidden" type="button"></button>
+  </div>
+
+  <!-- Scripts clásicos con defer (compatibles con GitHub Pages y file://) -->
+  <script src="./js/media-manifest.js" defer></script>
+  <script src="./js/storage.js" defer></script>
+  <script src="./js/data.js" defer></script>
+  <script src="./js/audio.js" defer></script>
+  <script src="./js/fractals.js" defer></script>
+  <script src="./js/card-export.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
